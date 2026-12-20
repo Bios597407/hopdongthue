@@ -55,11 +55,7 @@ export const OAuthLoginButton: React.FC<OAuthLoginButtonProps> = ({
     // Listen for messages from the popup
     const handleMessage = async (event: MessageEvent<OAuthPopupMessage>) => {
       // Verify origin for security
-      const allowedOrigins = [
-        window.location.origin,
-        "https://hopdongthuephong.floot.app",
-      ];
-      if (!allowedOrigins.includes(event.origin)) {
+      if (event.origin !== window.location.origin) {
         return;
       }
 
