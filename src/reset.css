@@ -1,0 +1,3 @@
+*, *::before, *::after { box-sizing: border-box }
+body { font-family: var(--font-family-base); color: var(--foreground); background: var(--background); }
+input,textarea,select,button { font: inherit }
