@@ -117,8 +117,8 @@ function buildContract(hd:any) {
   ], mw, 'line'));
   out.push(
     // Bảng nhân khẩu cách đoạn dưới 12px như bản xem trước
-    P([`Được thuê phòng trọ tại số nhà: ${hd.rental_houseNo||'…………'}, đường ${hd.rental_street||'…………'}, khu phố ${hd.rental_district||'……'}, Phường Tân Thới Hiệp, TP.HCM, thuộc sở hữu hợp pháp của Bên A.`], { size:S, align:AlignmentType.JUSTIFIED, before:100, after:40 }),
-    body([`Thời hạn cho thuê phòng trọ là ${hd.rental_duration||'02'} năm kể từ ngày ${formatDate(hd.rental_startDate)||'26/04/2026'} đến ngày ${formatDate(hd.rental_endDate)||'26/04/2028'}.`], 100),
+    P([`Được thuê phòng trọ tại số nhà: ${hd.rental_houseNo||'…………'}, đường ${hd.rental_street||'…………'}, khu phố ${hd.rental_district||'……'}, phường/xã ……………………, tỉnh/thành phố ……………………, thuộc sở hữu hợp pháp của Bên A.`], { size:S, align:AlignmentType.JUSTIFIED, before:100, after:40 }),
+    body([`Thời hạn cho thuê phòng trọ là ${hd.rental_duration||'……'} năm kể từ ngày ${formatDate(hd.rental_startDate)||'……/……/………'} đến ngày ${formatDate(hd.rental_endDate)||'……/……/………'}.`], 100),
   );
 
   // Điều 2–5 (chữ giữ nguyên bản xem trước)
