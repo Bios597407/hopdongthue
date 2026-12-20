@@ -13,12 +13,17 @@ const PAGE_WIDTH = 11906; // A4, đơn vị twip (1/1440 inch)
 // nên với cùng cỡ chữ, chữ xuống dòng giống bản xem trước. 7 mm cũng là lề của bản PDF.
 const SIDE_MARGIN = 397;  // 7 mm
 const TB_MARGIN = 567;    // 10 mm trên/dưới (như bản Word cũ)
-const HD_WIDTH = PAGE_WIDTH - 2 * SIDE_MARGIN; // 11112
+const HD_SIDE = 794;      // 14 mm: lề trái/phải riêng của Word hợp đồng (thoáng hơn, còn đủ chỗ cho 1 trang)
+const HD_TB = 680;        // 12 mm trên/dưới của Word hợp đồng
+const HD_WIDTH = PAGE_WIDTH - 2 * HD_SIDE; // 10318
 const CT_WIDTH = PAGE_WIDTH - 2 * SIDE_MARGIN; // 11112
-const HD_LINE = 1.15;     // giãn dòng riêng của Word hợp đồng để vừa 1 trang
+const HD_LINE = 1.2;      // giãn dòng riêng của Word hợp đồng để vừa 1 trang
 const CT_LINE = 1.3;      // giãn dòng riêng của Word CT01 để vừa 1 trang
 
 const saveBlob = (blob:Blob, fileName:string) => { const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=fileName; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); };
+// Bỏ chữ "Đường"/"Khu phố" người dùng đã gõ sẵn, vì mẫu đã có sẵn các chữ này (tránh "đường Đường …").
+export const cleanStreet = (v?:string) => String(v||'').trim().replace(/^(đường|đ\.)\s+/i,'');
+export const cleanDistrict = (v?:string) => String(v||'').trim().replace(/^(khu\s*phố|kp\.?)\s+/i,'');
 const dataUrlToBytes = (dataUrl?:string|null) => { if(!dataUrl) return null; const base64=dataUrl.split(',')[1]; if(!base64) return null; const bin=atob(base64); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return bytes; };
 
 // Giống formatDate của bản xem trước: yyyy-mm-dd -> dd/mm/yyyy, còn lại giữ nguyên.
@@ -117,7 +122,7 @@ function buildContract(hd:any) {
   ], mw, 'line'));
   out.push(
     // Bảng nhân khẩu cách đoạn dưới 12px như bản xem trước
-    P([`Được thuê phòng trọ tại số nhà: ${hd.rental_houseNo||'…………'}, đường ${hd.rental_street||'…………'}, khu phố ${hd.rental_district||'……'}, phường/xã ${hd.rental_ward||'……………………'}, tỉnh/thành phố ${hd.rental_city||'……………………'}, thuộc sở hữu hợp pháp của Bên A.`], { size:S, align:AlignmentType.JUSTIFIED, before:100, after:40 }),
+    P([`Được thuê phòng trọ tại số nhà: ${hd.rental_houseNo||'…………'}, đường ${cleanStreet(hd.rental_street)||'…………'}, khu phố ${cleanDistrict(hd.rental_district)||'……'}, phường/xã ${hd.rental_ward||'……………………'}, tỉnh/thành phố ${hd.rental_city||'……………………'}, thuộc sở hữu hợp pháp của Bên A.`], { size:S, align:AlignmentType.JUSTIFIED, before:100, after:40 }),
     body([`Thời hạn cho thuê phòng trọ là ${hd.rental_duration||'……'} năm kể từ ngày ${formatDate(hd.rental_startDate)||'……/……/………'} đến ngày ${formatDate(hd.rental_endDate)||'……/……/………'}.`], 100),
   );
 
@@ -145,7 +150,7 @@ function buildContract(hd:any) {
   // Một hàng duy nhất, không cho tách trang: tiêu đề, vùng ký (cao bằng ảnh chữ ký) và họ tên luôn đi cùng nhau.
   const sigArea = (data:string|null|undefined) => dataUrlToBytes(data)
     ? sigParagraph(data,180)
-    : new Paragraph({ spacing:{ before:0, after:0, line:1125, lineRule:LineRuleType.EXACT }, children:[] }); // = chiều cao ảnh chữ ký 75px
+    : new Paragraph({ spacing:{ before:0, after:0, line:1400, lineRule:LineRuleType.EXACT }, children:[] }); // chỗ ký tay khi chưa có ảnh chữ ký (khoảng 25 mm)
   const block = (title:string, side:string, sig:string|null|undefined, name:string, i:number) =>
     c([center([title],true), center([side]), sigArea(sig), center([name||''],true)], i);
   out.push(tableOf([
@@ -262,7 +267,7 @@ export function buildRentalDocument(hd:any, ct:any, mode:'hopdong'|'ct01') {
   const isHd = mode==='hopdong';
   return new Document({
     styles:{ default:{ document:{ run:{ font:FONT, size:isHd?24:26 } } } },
-    sections:[{ properties:{ page:{ size:{ width:PAGE_WIDTH, height:16838 }, margin:{ top:TB_MARGIN, bottom:TB_MARGIN, left:SIDE_MARGIN, right:SIDE_MARGIN } } }, children: isHd ? buildContract(hd) : buildCt01(ct) }],
+    sections:[{ properties:{ page:{ size:{ width:PAGE_WIDTH, height:16838 }, margin: isHd ? { top:HD_TB, bottom:HD_TB, left:HD_SIDE, right:HD_SIDE } : { top:TB_MARGIN, bottom:TB_MARGIN, left:SIDE_MARGIN, right:SIDE_MARGIN } } }, children: isHd ? buildContract(hd) : buildCt01(ct) }],
   });
 }
 
